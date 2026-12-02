@@ -739,10 +739,11 @@
         `<strong>חבילה נבחרת:</strong> ${p.title}<br/><strong>מחיר מבצע:</strong> ${p.price}`;
 
       const act = document.getElementById("ck-actions");
-      let html = `<button class="btn primary" id="btn-submit-order" onclick="submitOrder()">✅ שליחת הזמנה וקבלת פרטי העברה בנקאית (${p.amount})</button>`;
+      let html = "";
       if (onlineUrl) {
-        html += `<button class="btn promo" onclick="goOnlinePay('${onlineUrl}')">💳 תשלום מיידי באשראי אונליין</button>`;
+        html += `<button class="btn promo" onclick="goOnlinePay('${onlineUrl}')">💳 תשלום מיידי באשראי / PayPal</button>`;
       }
+      html += `<button class="btn primary" id="btn-submit-order" onclick="submitOrder()">🏦 הזמנה ותשלום בהעברה בנקאית (${p.amount})</button>`;
       html += `<a class="btn outline" href="tel:${cfg.phoneRaw || "0534139660"}">📞 הזמנה טלפונית ישירה: ${cfg.displayPhone || "053-4139660"}</a>`;
       act.innerHTML = html;
       document.getElementById("checkout-modal").classList.add("open");
@@ -836,8 +837,29 @@
     }
 
     function goOnlinePay(baseUrl) {
-      if (!readFormOrder()) return;
+      const ord = readFormOrder();
+      if (!ord) return;
+      // Open PayPal synchronously inside click handler so popup blockers never interfere
       window.open(baseUrl, "_blank");
+      // Also notify seller via FormSubmit in background so Moshe knows which building/email paid
+      const cfg = window.VAADPLUS_PAYMENT || {};
+      if (cfg.sellerEmail) {
+        fetch(`https://formsubmit.co/ajax/${encodeURIComponent(cfg.sellerEmail)}`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({
+            _subject: `מעבר לתשלום PayPal/אשראי — ועד פלוס (${ord.bldg})`,
+            _template: "table",
+            "אמצעי תשלום": "PayPal / כרטיס אשראי",
+            "חבילה": ord.plan.title,
+            "מחיר": ord.plan.price,
+            "שם הבניין / חברה": ord.bldg,
+            "איש קשר": ord.name,
+            "טלפון": ord.phone,
+            "אימייל לקבלת המפתח": ord.email,
+          }),
+        }).catch(() => {});
+      }
     }
 
     function openLegal(kind) {

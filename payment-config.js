@@ -17,7 +17,7 @@ window.VAADPLUS_PAYMENT = {
     account: "06018622",
   },
 
-  // אופציונלי לעתיד — קישורי תשלום באשראי / PayPal / Grow:
-  soloPaymentUrl: "",
-  proPaymentUrl: "",
+  // קישורי תשלום אונליין באשראי / PayPal:
+  soloPaymentUrl: "https://www.paypal.com/ncp/payment/G7WML2CBHXUWG",
+  proPaymentUrl: "https://www.paypal.com/ncp/payment/LPSDNCTHNXE86",
 };
