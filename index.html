@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>ועד פלוס (VaadPlus) — יש לכם ועד בית? זה בשבילכם</title>
   <meta name="description" content="תוכנת Windows מקצועית לניהול ועד בית וחברות ניהול בישראל — עכשיו במבצע השקה ₪10 בלבד לחודש במנוי שנתי. 30 ימי ניסיון חינם!" />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="he_IL" />
+  <meta property="og:title" content="ועד פלוס (VaadPlus) — יש לכם ועד בית? זה בשבילכם" />
+  <meta property="og:description" content="ניהול ועד בית וחברות ניהול ב-5 דקות בחודש: גבייה, הוצאות, ייבוא מהבנק וקבלות PDF ממותגות. עכשיו במבצע השקה ₪10 בלבד לחודש במנוי שנתי!" />
+  <meta property="og:url" content="https://28-create.github.io/vaadplus-releases/" />
+  <meta property="og:image" content="https://28-create.github.io/vaadplus-releases/screenshots/dashboard.png" />
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="icon" href="favicon.ico" sizes="any" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -409,7 +415,14 @@
     .m-field input { padding: 10px 12px; border: 1.5px solid #cbd5e1; border-radius: 10px; font-size: 14px; }
     .m-field input:focus { outline: none; border-color: var(--primary); }
     .pay-summary { background: var(--primary-soft); border: 1px solid var(--primary-border); border-radius: 12px; padding: 12px 14px; font-size: 13.5px; }
+    .bank-box { background: #f8fafc; border: 1.5px solid #cbd5e1; border-radius: 12px; padding: 14px 16px; font-size: 14px; }
+    .bank-row { display: flex; justify-content: space-between; padding: 5px 0; border-bottom: 1px dashed #e2e8f0; }
+    .bank-row:last-child { border-bottom: none; }
+    .bank-row strong { color: var(--ink); }
     .copy-ok { background: var(--success-soft); color: var(--success); border: 1px solid #a7f3d0; padding: 10px 12px; border-radius: 10px; font-size: 13px; font-weight: 700; display: none; }
+    .legal-links { margin-top: 10px; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; }
+    .legal-links button { background: none; border: none; color: #94a3b8; font-size: 12.5px; cursor: pointer; text-decoration: underline; padding: 2px 4px; }
+    .legal-links button:hover { color: #fff; }
 
     .lightbox { position: fixed; inset: 0; background: rgba(15,23,42,0.88); display: none; align-items: center; justify-content: center; z-index: 300; padding: 20px; cursor: zoom-out; }
     .lightbox.open { display: flex; }
@@ -624,7 +637,7 @@
         </details>
         <details class="faq">
           <summary>איך מתבצע התשלום ואיך מקבלים את מפתח הרישיון?</summary>
-          <p>לוחצים על כפתור ההזמנה או מתקשרים אלינו ל-053-4139660. לאחר התשלום (אשראי / העברה בנקאית / Bit) מופקת קבלה ונשלח אליכם מפתח רישיון אישי (מתחיל ב-VP1) באימייל — מדביקים בתוכנה והיא פעילה מיד!</p>
+          <p>לוחצים על כפתור ההזמנה, ממלאים פרטי קשר ואימייל, ומקבלים מיד את פרטי ההעברה הבנקאית (בנק לאומי 10 · סניף 766 · חשבון 06018622). מיד עם קבלת ההעברה נשלח אליכם מפתח הרישיון האישי (VP1) באימייל — מדביקים בתוכנה והיא פעילה מיד!</p>
         </details>
       </div>
     </div>
@@ -646,26 +659,51 @@
   <footer>
     <div class="container">
       <strong>ועד פלוס (VaadPlus)</strong> — מערכת מקצועית לניהול ועד בית וחברות ניהול<br />
-      © משה מימרן · טלפון לתמיכה ורכישה: <a href="tel:0534139660">053-4139660</a>
+      © משה מימרן · טלפון: <a href="tel:0534139660">053-4139660</a> · אימייל: <a href="mailto:mimran.moche@gmail.com">mimran.moche@gmail.com</a>
+      <div class="legal-links">
+        <button onclick="openLegal('terms')">תקנון ותנאי שימוש</button>
+        <button onclick="openLegal('cancel')">מדיניות ביטולים והחזרים</button>
+        <button onclick="openLegal('privacy')">מדיניות פרטיות</button>
+      </div>
     </div>
   </footer>
 
-  <!-- Online Checkout & Order Modal (Phone + Email + Online Payment) -->
+  <!-- Interactive 2-Step Order & Bank Transfer Modal -->
   <div id="checkout-modal" class="modal-bg" onclick="if(event.target===this)closeCheckout()">
     <div class="modal-box">
       <div class="modal-hdr">
         <h3 id="ck-title">הזמנת רישיון ועד פלוס</h3>
         <button class="modal-close" onclick="closeCheckout()">✕</button>
       </div>
-      <div class="modal-body">
+      <div class="modal-body" id="ck-step1">
         <div class="pay-summary" id="ck-summary"></div>
         <div class="m-field"><label>שם ועד הבית / חברת הניהול *</label><input id="ck-bldg" placeholder="לדוגמה: ועד בית הרצל 24, תל אביב" /></div>
         <div class="m-field"><label>שם מלא *</label><input id="ck-name" placeholder="שם איש הקשר" /></div>
-        <div class="m-field"><label>טלפון לחזרה *</label><input id="ck-phone" placeholder="050-0000000" /></div>
-        <div class="m-field"><label>אימייל (לקבלת הקבלה ומפתח הרישיון) *</label><input id="ck-email" type="email" placeholder="name@example.com" /></div>
-        <div id="ck-copy-ok" class="copy-ok">✓ פרטי ההזמנה הועתקו! התקשרו אלינו ל-053-4139660 או שלחו באימייל להפעלה מיידית.</div>
+        <div class="m-field"><label>טלפון *</label><input id="ck-phone" placeholder="050-0000000" /></div>
+        <div class="m-field"><label>אימייל (לקבלת מפתח הרישיון והקבלה) *</label><input id="ck-email" type="email" placeholder="name@example.com" /></div>
         <div id="ck-actions" style="display:flex;flex-direction:column;gap:8px;margin-top:4px"></div>
       </div>
+      <div class="modal-body" id="ck-step2" style="display:none">
+        <div id="ck-sent-banner" class="copy-ok" style="display:block"></div>
+        <div class="bank-box" id="ck-bank-box"></div>
+        <div id="ck-copy-ok" class="copy-ok">✓ פרטי ההעברה הבנקאית הועתקו ללוח!</div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn primary" onclick="copyBankDetails()">📋 העתקת פרטי ההעברה הבנקאית</button>
+          <a class="btn outline" id="ck-mailto-btn" href="#">✉️ שליחת אישור העברה באימייל (mimran.moche@gmail.com)</a>
+          <a class="btn outline" href="tel:0534139660">📞 שאלה בטלפון: 053-4139660</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Legal Info Modal -->
+  <div id="legal-modal" class="modal-bg" onclick="if(event.target===this)this.classList.remove('open')">
+    <div class="modal-box" style="max-width:600px">
+      <div class="modal-hdr">
+        <h3 id="lg-title">מידע משפטי</h3>
+        <button class="modal-close" onclick="document.getElementById('legal-modal').classList.remove('open')">✕</button>
+      </div>
+      <div class="modal-body" id="lg-body" style="max-height:70vh;overflow-y:auto;font-size:14px;color:var(--ink-sec)"></div>
     </div>
   </div>
 
@@ -676,9 +714,10 @@
 
   <script>
     let activePlan = "solo";
+    let lastOrder = null;
     const PLANS = {
-      solo: { title: "ועד פלוס Solo — בניין יחיד (מבצע השקה)", price: "₪10 לחודש במנוי שנתי — ₪120 לשנה (במקום ₪300)", urlKey: "soloPaymentUrl" },
-      pro:  { title: "ועד פלוס Pro — ריבוי בניינים", price: "₪49 לחודש במנוי שנתי — ₪588 לשנה (במקום ₪1,188)", urlKey: "proPaymentUrl" },
+      solo: { title: "ועד פלוס Solo — בניין יחיד (מבצע השקה)", price: "₪10 לחודש במנוי שנתי — ₪120 לשנה (במקום ₪300)", amount: "₪120", urlKey: "soloPaymentUrl" },
+      pro:  { title: "ועד פלוס Pro — ריבוי בניינים", price: "₪49 לחודש במנוי שנתי — ₪588 לשנה (במקום ₪1,188)", amount: "₪588", urlKey: "proPaymentUrl" },
     };
 
     function openLightbox(src) {
@@ -693,26 +732,18 @@
       const onlineUrl = (cfg[p.urlKey] || "").trim();
 
       document.getElementById("ck-title").textContent = "הזמנת רישיון · " + p.title;
+      document.getElementById("ck-step1").style.display = "flex";
+      document.getElementById("ck-step2").style.display = "none";
       document.getElementById("ck-copy-ok").style.display = "none";
       document.getElementById("ck-summary").innerHTML =
-        `<strong>חבילה נבחרת:</strong> ${p.title}<br/><strong>מחיר מבצע:</strong> ${p.price} · כולל קבלה מסודרת ומפתח הפעלה.`;
+        `<strong>חבילה נבחרת:</strong> ${p.title}<br/><strong>מחיר מבצע:</strong> ${p.price}`;
 
       const act = document.getElementById("ck-actions");
-      let html = "";
+      let html = `<button class="btn primary" id="btn-submit-order" onclick="submitOrder()">✅ שליחת הזמנה וקבלת פרטי העברה בנקאית (${p.amount})</button>`;
       if (onlineUrl) {
-        html += `<button class="btn primary" onclick="goOnlinePay('${onlineUrl}')">💳 מעבר לתשלום מאובטח באשראי / Bit</button>`;
+        html += `<button class="btn promo" onclick="goOnlinePay('${onlineUrl}')">💳 תשלום מיידי באשראי אונליין</button>`;
       }
-      if (cfg.bitUrl) {
-        html += `<a class="btn outline" href="${cfg.bitUrl}" target="_blank">📱 תשלום מהיר ב-Bit</a>`;
-      }
-      html += `<a class="btn primary" href="tel:${cfg.phoneRaw || "0534139660"}">📞 התקשרו עכשיו להפעלה מיידית: ${cfg.displayPhone || "053-4139660"}</a>`;
-      if (cfg.sellerEmail) {
-        html += `<button class="btn outline" onclick="sendOrderEmail()">✉️ שליחת הזמנה באימייל</button>`;
-      }
-      html += `<button class="btn outline" onclick="copyOrderText()">📋 העתקת פרטי ההזמנה</button>`;
-      if (cfg.bankTransferDetails) {
-        html += `<div style="font-size:12px;color:#475569;text-align:center;padding-top:4px">העברה בנקאית: ${cfg.bankTransferDetails}</div>`;
-      }
+      html += `<a class="btn outline" href="tel:${cfg.phoneRaw || "0534139660"}">📞 הזמנה טלפונית ישירה: ${cfg.displayPhone || "053-4139660"}</a>`;
       act.innerHTML = html;
       document.getElementById("checkout-modal").classList.add("open");
     }
@@ -721,43 +752,119 @@
       document.getElementById("checkout-modal").classList.remove("open");
     }
 
-    function buildOrderMessage() {
+    function readFormOrder() {
       const bldg = document.getElementById("ck-bldg").value.trim();
       const name = document.getElementById("ck-name").value.trim();
       const phone = document.getElementById("ck-phone").value.trim();
       const email = document.getElementById("ck-email").value.trim();
-      if (!bldg || !name || !phone) {
-        alert("יש למלא שם בניין, שם איש קשר וטלפון");
+      if (!bldg || !name || !phone || !email) {
+        alert("יש למלא את כל השדות (שם בניין, שם מלא, טלפון ואימייל לקבלת המפתח)");
         return null;
       }
-      const p = PLANS[activePlan];
-      return [
-        `שלום משה, אשמח להזמין רישיון ל-${p.title} (${p.price}):`,
-        `בניין / חברה: ${bldg}`,
-        `איש קשר: ${name}`,
-        `טלפון: ${phone}`,
-        email ? `אימייל לקבלה: ${email}` : "",
-      ].filter(Boolean).join("\n");
+      return { bldg, name, phone, email, plan: PLANS[activePlan] };
+    }
+
+    async function submitOrder() {
+      const ord = readFormOrder();
+      if (!ord) return;
+      lastOrder = ord;
+      const cfg = window.VAADPLUS_PAYMENT || {};
+      const btn = document.getElementById("btn-submit-order");
+      btn.disabled = true;
+      btn.textContent = "שולח הזמנה...";
+
+      let autoSent = false;
+      if (cfg.sellerEmail) {
+        try {
+          const resp = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(cfg.sellerEmail)}`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({
+              _subject: `הזמנת רישיון ועד פלוס (${ord.plan.amount}) — ${ord.bldg}`,
+              _template: "table",
+              "חבילה": ord.plan.title,
+              "מחיר": ord.plan.price,
+              "שם הבניין / חברה": ord.bldg,
+              "איש קשר": ord.name,
+              "טלפון": ord.phone,
+              "אימייל לקבלת המפתח": ord.email,
+            }),
+          });
+          autoSent = resp.ok;
+        } catch (_e) {
+          autoSent = false;
+        }
+      }
+
+      const bk = cfg.bankTransfer || { beneficiary: "משה מימרן", bankName: "בנק לאומי", bankCode: "10", branch: "766", account: "06018622" };
+      document.getElementById("ck-sent-banner").textContent = autoSent
+        ? `✓ ההזמנה נקלטה ונשלחה אלינו! השלימו את ההעברה הבנקאית ומפתח הרישיון יישלח אל ${ord.email}.`
+        : `✓ פרטי ההזמנה מוכנים! בצעו העברה בנקאית ושלחו לנו אישור למייל ${cfg.sellerEmail || "mimran.moche@gmail.com"}.`;
+
+      document.getElementById("ck-bank-box").innerHTML = `
+        <div style="font-weight:800;margin-bottom:8px;color:var(--primary)">🏦 פרטי חשבון להעברה בנקאית</div>
+        <div class="bank-row"><span>שם המוטב:</span><strong>${bk.beneficiary}</strong></div>
+        <div class="bank-row"><span>בנק:</span><strong>${bk.bankName} (${bk.bankCode})</strong></div>
+        <div class="bank-row"><span>סניף:</span><strong>${bk.branch}</strong></div>
+        <div class="bank-row"><span>מספר חשבון:</span><strong style="direction:ltr">${bk.account}</strong></div>
+        <div class="bank-row"><span>סכום להעברה:</span><strong style="color:var(--promo)">${ord.plan.amount}</strong></div>
+        <div class="bank-row"><span>סיבת העברה (לציין בהעברה):</span><strong>ועד פלוס · ${ord.bldg}</strong></div>
+      `;
+
+      const mailBody = [
+        `שלום משה, ביצעתי הזמנה והעברה בנקאית עבור ${ord.plan.title} (${ord.plan.amount}):`,
+        `שם בניין / חברה: ${ord.bldg}`,
+        `איש קשר: ${ord.name}`,
+        `טלפון: ${ord.phone}`,
+        `אימייל לקבלת המפתח: ${ord.email}`,
+      ].join("\n");
+      document.getElementById("ck-mailto-btn").href =
+        `mailto:${cfg.sellerEmail || "mimran.moche@gmail.com"}?subject=${encodeURIComponent("אישור העברה והזמנת רישיון ועד פלוס · " + ord.bldg)}&body=${encodeURIComponent(mailBody)}`;
+
+      document.getElementById("ck-step1").style.display = "none";
+      document.getElementById("ck-step2").style.display = "flex";
+    }
+
+    function copyBankDetails() {
+      const cfg = window.VAADPLUS_PAYMENT || {};
+      const bk = cfg.bankTransfer || { beneficiary: "משה מימרן", bankName: "בנק לאומי", bankCode: "10", branch: "766", account: "06018622" };
+      const amt = lastOrder ? lastOrder.plan.amount : "₪120";
+      const bldg = lastOrder ? lastOrder.bldg : "";
+      const txt = `מוטב: ${bk.beneficiary}\nבנק: ${bk.bankName} (${bk.bankCode})\nסניף: ${bk.branch}\nמספר חשבון: ${bk.account}\nסכום: ${amt}\nסיבה: ועד פלוס ${bldg}`;
+      navigator.clipboard?.writeText(txt);
+      document.getElementById("ck-copy-ok").style.display = "block";
     }
 
     function goOnlinePay(baseUrl) {
-      if (!buildOrderMessage()) return;
+      if (!readFormOrder()) return;
       window.open(baseUrl, "_blank");
     }
 
-    function sendOrderEmail() {
-      const msg = buildOrderMessage();
-      if (!msg) return;
-      const cfg = window.VAADPLUS_PAYMENT || {};
-      const subj = encodeURIComponent("הזמנת רישיון ועד פלוס (VaadPlus)");
-      window.location.href = `mailto:${cfg.sellerEmail}?subject=${subj}&body=${encodeURIComponent(msg)}`;
-    }
-
-    function copyOrderText() {
-      const msg = buildOrderMessage();
-      if (!msg) return;
-      navigator.clipboard?.writeText(msg);
-      document.getElementById("ck-copy-ok").style.display = "block";
+    function openLegal(kind) {
+      const docs = {
+        terms: {
+          title: "תקנון ותנאי שימוש — ועד פלוס (VaadPlus)",
+          html: `<p><strong>1. כללי:</strong> תוכנת "ועד פלוס" (VaadPlus) מופעלת ומסופקת על ידי משה מימרן (טלפון: 053-4139660, אימייל: mimran.moche@gmail.com).</p>
+                 <p><strong>2. תקופת ניסיון ורישוי:</strong> התוכנה ניתנת להתנסות מלאה בחינם למשך 30 יום. לאחר מכן נדרש רישיון פעיל (Solo לבניין יחיד או Pro לריבוי בניינים) המונפק אישית לאחר התשלום.</p>
+                 <p><strong>3. אופי הקבלות:</strong> אישורי התשלום המופקים בתוכנה מיועדים לניהול פנימי של ועד הבית ואינם מהווים חשבונית מס.</p>
+                 <p><strong>4. זכויות יוצרים:</strong> כל הזכויות בתוכנה, בעיצוב ובקוד שמורות למשה מימרן. אין להעתיק או להפיץ מפתחות רישיון ללא אישור.</p>`,
+        },
+        cancel: {
+          title: "מדיניות ביטולים והחזרים",
+          html: `<p><strong>התנסות לפני רכישה:</strong> כל לקוח נהנה מ-30 ימי ניסיון מלאים בחינם (כולל בניין לדוגמה) כדי לוודא התאמה מלאה לפני תשלום.</p>
+                 <p><strong>ביטול עסקה:</strong> בהתאם לחוק הגנת הצרכן בישראל, ניתן לפנות אלינו תוך 14 ימים ממועד הרכישה בטלפון 053-4139660 או במייל mimran.moche@gmail.com לבירור, שינוי חבילה או ביטול עסקה.</p>
+                 <p><strong>הפסקת מנוי שנתי:</strong> המנוי השנתי אינו מתחדש בחיוב אוטומטי ללא אישורכם — אין הפתעות בחיוב.</p>`,
+        },
+        privacy: {
+          title: "מדיניות פרטיות",
+          html: `<p><strong>פרטיות מלאה בתוכנה:</strong> תוכנת ועד פלוס פועלת 100% מקומית על מחשב הלקוח (OFFLINE). פרטי הדיירים והתנועות הכספיות אינם נשלחים ואינם נשמרים בשרתים שלנו.</p>
+                 <p><strong>פרטי הזמנה באתר:</strong> הפרטים המוזנים בטופס ההזמנה באתר (שם, טלפון, אימייל ושם הבניין) משמשים אך ורק להפקת מפתח הרישיון, מתן תמיכה טכנית ושליחת קבלה — ואינם נמסרים לצד שלישי.</p>`,
+        },
+      };
+      const d = docs[kind] || docs.terms;
+      document.getElementById("lg-title").textContent = d.title;
+      document.getElementById("lg-body").innerHTML = d.html;
+      document.getElementById("legal-modal").classList.add("open");
     }
   </script>
 </body>
