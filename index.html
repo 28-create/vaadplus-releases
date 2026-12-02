@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ועד פלוס (VaadPlus) — תוכנה מקצועית לניהול ועד בית וחברות ניהול</title>
+  <meta name="description" content="תוכנת Windows מקצועית לניהול ועד בית וחברות ניהול בישראל: ייבוא בנק חכם, תזכורות WhatsApp עם Bit/PayBox, גבייה מיוחדת, קבלות PDF ממותגות וגיבוי ענן." />
+  <script src="payment-config.js"></script>
+  <style>
+    :root { --nav: #0f172a; --primary: #2563eb; --primary-d: #1d4ed8; --success: #059669; --bg: #f8fafc; --border: #e2e8f0; --muted: #475569; }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body { margin: 0; font-family: "Segoe UI", Arial, sans-serif; color: #0f172a; background: var(--bg); line-height: 1.6; }
+    .container { max-width: 1100px; margin: 0 auto; padding: 0 22px; }
+    header { background: var(--nav); color: #fff; padding: 14px 0; border-bottom: 1px solid #1e293b; position: sticky; top: 0; z-index: 50; }
+    .nav-bar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; color: #fff; text-decoration: none; }
+    .brand-dot { width: 34px; height: 34px; border-radius: 9px; background: linear-gradient(135deg, #2563eb, #38bdf8); display: inline-flex; align-items: center; justify-content: center; }
+    .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 12px 22px; border-radius: 10px; text-decoration: none; font-weight: 700; font-size: 15px; border: none; cursor: pointer; font-family: inherit; transition: transform .12s, background .15s; }
+    .btn.primary { background: var(--primary); color: #fff; }
+    .btn.primary:hover { background: var(--primary-d); transform: translateY(-1px); }
+    .btn.wa { background: #16a34a; color: #fff; }
+    .btn.wa:hover { background: #15803d; transform: translateY(-1px); }
+    .btn.soft { background: #eff6ff; color: var(--primary); border: 1px solid #bfdbfe; }
+    .btn.ghost { background: rgba(255,255,255,0.1); color: #fff; border: 1px solid rgba(255,255,255,0.2); }
+    .hero { background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%); color: #fff; padding: 66px 0 58px; text-align: center; }
+    .hero-badge { display: inline-block; background: rgba(56,189,248,0.18); color: #7dd3fc; border: 1px solid rgba(56,189,248,0.35); padding: 4px 14px; border-radius: 999px; font-size: 13px; font-weight: 700; margin-bottom: 16px; }
+    .hero h1 { font-size: clamp(28px, 4.4vw, 46px); margin: 0 0 14px; line-height: 1.2; }
+    .hero p { max-width: 740px; margin: 0 auto 28px; color: #cbd5e1; font-size: 18px; }
+    .cta-row { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+    .trust { margin-top: 20px; font-size: 13px; color: #94a3b8; }
+    .smartscreen-note { max-width: 680px; margin: 16px auto 0; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); border-radius: 10px; padding: 10px 14px; font-size: 12px; color: #e2e8f0; }
+    section { padding: 58px 0; }
+    h2.sec-title { text-align: center; font-size: 30px; margin: 0 0 10px; }
+    p.sec-sub { text-align: center; color: var(--muted); max-width: 660px; margin: 0 auto 34px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
+    .card { background: #fff; border: 1px solid var(--border); border-radius: 14px; padding: 22px; box-shadow: 0 4px 16px rgba(15,23,42,0.04); }
+    .card .ic { font-size: 28px; margin-bottom: 8px; }
+    .card h3 { margin: 0 0 8px; font-size: 18px; }
+    .card p { margin: 0; color: var(--muted); font-size: 14px; }
+
+    /* Screenshots Gallery */
+    .shots-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(460px, 1fr)); gap: 22px; }
+    .shot-card { background: #fff; border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: 0 10px 28px rgba(15,23,42,0.08); }
+    .shot-card img { width: 100%; display: block; border-bottom: 1px solid var(--border); cursor: zoom-in; }
+    .shot-cap { padding: 14px 18px; }
+    .shot-cap strong { display: block; font-size: 16px; margin-bottom: 3px; }
+    .shot-cap span { font-size: 13px; color: var(--muted); }
+
+    /* Pricing */
+    .pricing-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(310px, 1fr)); gap: 22px; max-width: 820px; margin: 0 auto; }
+    .plan { background: #fff; border: 2px solid var(--border); border-radius: 16px; padding: 28px; display: flex; flex-direction: column; }
+    .plan.featured { border-color: var(--primary); box-shadow: 0 12px 32px rgba(37,99,235,0.14); position: relative; }
+    .plan-tag { position: absolute; top: -13px; left: 20px; background: var(--primary); color: #fff; font-size: 12px; font-weight: 800; padding: 3px 12px; border-radius: 999px; }
+    .plan h3 { margin: 0 0 6px; font-size: 22px; }
+    .price { font-size: 34px; font-weight: 800; color: var(--primary); margin: 12px 0; }
+    .price span { font-size: 14px; color: var(--muted); font-weight: 600; }
+    .plan ul { list-style: none; padding: 0; margin: 0 0 22px; flex: 1; }
+    .plan li { padding: 6px 0; font-size: 14px; border-bottom: 1px solid #f1f5f9; }
+
+    /* FAQ */
+    .faq-list { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+    details.faq { background: #fff; border: 1px solid var(--border); border-radius: 12px; padding: 14px 18px; }
+    details.faq summary { font-weight: 800; cursor: pointer; font-size: 15px; }
+    details.faq p { margin: 10px 0 0; color: var(--muted); font-size: 14px; }
+
+    /* Checkout Modal */
+    .modal-bg { position: fixed; inset: 0; background: rgba(15,23,42,0.62); display: none; align-items: center; justify-content: center; z-index: 200; padding: 16px; }
+    .modal-bg.open { display: flex; }
+    .modal-box { background: #fff; border-radius: 16px; width: 100%; max-width: 500px; overflow: hidden; box-shadow: 0 24px 60px rgba(0,0,0,0.3); }
+    .modal-hdr { background: var(--nav); color: #fff; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; }
+    .modal-hdr h3 { margin: 0; font-size: 17px; }
+    .modal-close { background: none; border: none; color: #94a3b8; font-size: 20px; cursor: pointer; }
+    .modal-body { padding: 20px; display: flex; flex-direction: column; gap: 12px; }
+    .m-field { display: flex; flex-direction: column; gap: 4px; }
+    .m-field label { font-size: 12px; font-weight: 700; color: #334155; }
+    .m-field input { padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; font-family: inherit; }
+    .pay-summary { background: #eff6ff; border: 1px solid #bfdbfe; border-radius: 10px; padding: 10px 14px; font-size: 13px; }
+    .lightbox { position: fixed; inset: 0; background: rgba(15,23,42,0.88); display: none; align-items: center; justify-content: center; z-index: 300; padding: 20px; cursor: zoom-out; }
+    .lightbox.open { display: flex; }
+    .lightbox img { max-width: 96vw; max-height: 92vh; border-radius: 10px; box-shadow: 0 20px 60px rgba(0,0,0,0.5); }
+    footer { background: var(--nav); color: #94a3b8; padding: 32px 0; text-align: center; font-size: 13px; }
+    footer strong { color: #fff; }
+    @media (max-width: 600px) { .shots-grid { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="container nav-bar">
+      <a class="brand" href="#"><span class="brand-dot">🏢</span><span>ועד פלוס · VaadPlus</span></a>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a class="btn ghost" href="#screenshots" style="padding:8px 14px;font-size:13px">צילומי מסך</a>
+        <a class="btn ghost" href="#pricing" style="padding:8px 14px;font-size:13px">מחירים ורכישה</a>
+        <a class="btn ghost" href="#faq" style="padding:8px 14px;font-size:13px">שאלות נפוצות</a>
+        <a class="btn wa" href="https://wa.me/972534139660?text=%D7%A9%D7%9C%D7%95%D7%9D%20%D7%9E%D7%A9%D7%94%2C%20%D7%90%D7%A9%D7%9E%D7%97%20%D7%9C%D7%A4%D7%A8%D7%98%D7%99%D7%9D%20%D7%A2%D7%9C%20%D7%95%D7%A2%D7%93%20%D7%A4%D7%9C%D7%95%D7%A1" target="_blank" style="padding:8px 14px;font-size:13px">💬 053-4139660</a>
+        <a class="btn primary" href="https://github.com/28-create/vaadplus-releases/releases/latest/download/VaadPlus-Setup.exe" style="padding:8px 14px;font-size:13px">⬇ הורדה חינם</a>
+      </div>
+    </div>
+  </header>
+
+  <section class="hero">
+    <div class="container">
+      <div class="hero-badge">גרסה 4.1 החדשה · 30 ימי ניסיון מלאים בחינם · כולל בניין לדוגמה (דמו)</div>
+      <h1>ניהול ועד בית וחברות ניהול — בצורה מקצועית, שקופה ופשוטה</h1>
+      <p>ועד פלוס (VaadPlus) מרכזת במקום אחד את הגבייה החודשית, הפרדת הבנק והמזומן, ייבוא דפי בנק מאקסל, תזכורות WhatsApp עם קישור Bit/PayBox, גבייה מיוחדת לשיפוצים וקבלות שנתיות ממותגות ב-PDF.</p>
+      <div class="cta-row">
+        <a class="btn primary" href="https://github.com/28-create/vaadplus-releases/releases/latest/download/VaadPlus-Setup.exe">⬇ הורדת גרסת ניסיון מלאה ל-30 יום (Windows)</a>
+        <button class="btn wa" onclick="openCheckout('solo')">💳 רכישת רישיון אונליין / וואטסאפ</button>
+      </div>
+      <div class="trust">ללא כרטיס אשראי לניסיון · 100% אצלכם במחשב (OFFLINE) + גיבוי אוטומטי ל-Google Drive / OneDrive</div>
+      <div class="smartscreen-note">💡 <strong>טיפ להתקנה ראשונה ב-Windows:</strong> במידה ומופיע מסך כחול של Windows SmartScreen ("Windows הגן על המחשב"), לחצו <em>"מידע נוסף"</em> ← <em>"הפעל בכל זאת"</em>. ניתן ללחוץ על <strong>"טעינת בניין לדוגמה"</strong> ולהתרשם תוך 3 שניות!</div>
+    </div>
+  </section>
+
+  <section id="screenshots" style="background:#fff;border-bottom:1px solid var(--border)">
+    <div class="container">
+      <h2 class="sec-title">הצצה אמיתית לתוך המערכת</h2>
+      <p class="sec-sub">ממשק עברי מודרני, נקי ומהיר (לחצו על כל תמונה להגדלה).</p>
+      <div class="shots-grid">
+        <div class="shot-card">
+          <img src="screenshots/dashboard.png" alt="לוח בקרה ועד פלוס" onclick="openLightbox(this.src)" />
+          <div class="shot-cap"><strong>🏠 לוח בקרה מנהלים והפרדת בנק/מזומן</strong><span>תמונת מצב מיידית של הבנק, המזומן, שיעור הגבייה, גרף שנתי, חובות וקרן מיוחדת.</span></div>
+        </div>
+        <div class="shot-card">
+          <img src="screenshots/matrix.png" alt="לוח גבייה שנתי" onclick="openLightbox(this.src)" />
+          <div class="shot-cap"><strong>📅 לוח גבייה שנתי (12 חודשים)</strong><span>סימון תשלומים מהיר בלחיצה, זיהוי מיידי של חודשים פתוחים ותזכורות WhatsApp.</span></div>
+        </div>
+        <div class="shot-card">
+          <img src="screenshots/expenses.png" alt="צפייה מפורטת בהוצאות" onclick="openLightbox(this.src)" />
+          <div class="shot-cap"><strong>💸 צפייה מפורטת בהוצאות ופילוח לפי קטגוריה</strong><span>סינון אינטראקטיבי לפי קטגוריה, צירוף חשבוניות PDF וייצוא בלחיצה ל-Excel/PDF.</span></div>
+        </div>
+        <div class="shot-card">
+          <img src="screenshots/special.png" alt="גבייה מיוחדת לשיפוצים" onclick="openLightbox(this.src)" />
+          <div class="shot-cap"><strong>🏗 גבייה מיוחדת לפרויקטים ושיפוצים</strong><span>קרן נפרדת מהשוטף (מעלית, לובי, איטום) עם חלוקה שווה, לפי מ״ר או לפי חדרים.</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="container">
+      <h2 class="sec-title">כל מה שנציג ועד בית או חברת ניהול צריכים</h2>
+      <p class="sec-sub">נבנתה מהשטח בישראל כדי לחסוך שעות של אקסלים ולהציג לדיירים שקיפות מלאה באסיפת הדיירים.</p>
+      <div class="grid-3">
+        <div class="card"><div class="ic">📥</div><h3>ייבוא דפי בנק ושיוך מרובה</h3><p>גררו קובץ Excel או CSV מהבנק — זיהוי אוטומטי של דיירים וקטגוריות הוצאה (חשמל, ניקיון, מעליות) ושיוך עשרות שורות בלחיצה אחת.</p></div>
+        <div class="card"><div class="ic">💬</div><h3>תזכורות WhatsApp עם Bit ו-PayBox</h3><p>שליחת תזכורת מנומסת לדיירים בפיגור בלחיצה אחת, כולל פירוט החודשים הפתוחים, הסכום המדויק וקישור ישיר לתשלום.</p></div>
+        <div class="card"><div class="ic">🏗</div><h3>גבייה מיוחדת לשיפוצים ופרויקטים</h3><p>קרן נפרדת לגמרי מהגבייה השוטפת (מעלית, איטום גג, לובי) עם חלוקה שווה, לפי מ״ר או לפי חדרים ומעקב תשלומים והוצאות.</p></div>
+        <div class="card"><div class="ic">🧾</div><h3>קבלות שנתיות ממותגות ב-PDF</h3><p>הפקת קבלות לדייר בודד או חוברת קבלות לכל הבניין בלחיצה אחת — עם הלוגו והחתימה/חותמת שלכם!</p></div>
+        <div class="card"><div class="ic">🏦</div><h3>הפרדת בנק ומזומן + כיול להיום</h3><p>מעקב מדויק בין יתרת חשבון הבנק ליתרת המזומן ביד, העברות פנימיות והגדרת יתרות אמיתיות נכון להיום בלחיצה.</p></div>
+        <div class="card"><div class="ic">🏢</div><h3>ריבוי בניינים, חשבוניות וגיבוי ענן</h3><p>מעבר מהיר בין בניינים נפרדים, צירוף חשבוניות PDF, הוצאות קבועות, יומן פעולות וגיבוי ZIP אוטומטי ל-OneDrive / Google Drive.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="pricing" style="background:#fff;border-top:1px solid var(--border);border-bottom:1px solid var(--border)">
+    <div class="container">
+      <h2 class="sec-title">חבילות רישוי שקופות</h2>
+      <p class="sec-sub">מתחילים ב-30 ימי ניסיון מלאים בחינם. אהבתם? משלמים אונליין ומקבלים מפתח רישיון תוך דקות — בלי עמלות סליקה על גביית הדיירים ובלי שרתים חיצוניים.</p>
+      <div class="pricing-grid">
+        <div class="plan">
+          <h3>ועד פלוס Solo — בניין יחיד</h3>
+          <p style="margin:0;color:var(--muted)">מושלם לוועדי בתים פרטיים ומתחמי מגורים</p>
+          <div class="price">₪490 <span>/ לשנה</span></div>
+          <ul>
+            <li>✓ ניהול מלא של בניין / מתחם אחד (ללא הגבלת דירות)</li>
+            <li>✓ ייבוא בנק חכם, קבלות PDF ממותגות ודוחות שנתיים</li>
+            <li>✓ תזכורות WhatsApp עם Bit / PayBox</li>
+            <li>✓ גבייה מיוחדת לשיפוצים ותעריפים לפי מ״ר</li>
+            <li>✓ צירוף חשבוניות PDF, הוצאות קבועות ויומן פעולות</li>
+            <li>✓ סנכרון גיבוי אוטומטי ל-Google Drive / OneDrive</li>
+            <li>✓ עדכוני תוכנה ותמיכה אישית בוואטסאפ</li>
+          </ul>
+          <button class="btn primary" onclick="openCheckout('solo')">💳 רכישת רישיון Solo (₪490/שנה)</button>
+        </div>
+
+        <div class="plan featured">
+          <div class="plan-tag">מומלץ לחברות ניהול</div>
+          <h3>ועד פלוס Pro — ריבוי בניינים</h3>
+          <p style="margin:0;color:var(--muted)">לחברות ניהול אחזקה ומנהלי מספר בניינים</p>
+          <div class="price">₪190 <span>/ לחודש</span></div>
+          <ul>
+            <li>✓ <strong>ניהול מספר בניינים ללא הגבלה</strong> (מסד נתונים מבודד לכל בניין)</li>
+            <li>✓ מעבר מיידי בין בניינים מהסרגל הראשי</li>
+            <li>✓ מיתוג נפרד (לוגו וחתימה) לכל בניין / חברת ניהול</li>
+            <li>✓ תבנית Excel להקמה מהירה של כל בניין חדש</li>
+            <li>✓ כל היכולות של חבילת Solo ללא הגבלה</li>
+            <li>✓ תמיכה מועדפת ישירה בוואטסאפ ובטלפון</li>
+          </ul>
+          <button class="btn wa" onclick="openCheckout('pro')">💳 רכישת רישיון Pro (₪190/חודש)</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="faq">
+    <div class="container">
+      <h2 class="sec-title">שאלות נפוצות</h2>
+      <p class="sec-sub">כל התשובות לפני שמתחילים.</p>
+      <div class="faq-list">
+        <details class="faq" open>
+          <summary>האם המידע של הדיירים עולה לאינטרנט או לשרת חיצוני?</summary>
+          <p>לא! התוכנה פועלת 100% מקומית על המחשב שלכם (OFFLINE) לשמירה מוחלטת על פרטיות הדיירים. אם תרצו, תוכלו להפעיל סנכרון גיבויים אוטומטי לתיקיית Google Drive או OneDrive האישית שלכם.</p>
+        </details>
+        <details class="faq">
+          <summary>איך מעבירים את רשימת הדיירים הקיימת שלנו מאקסל?</summary>
+          <p>באשף ההקמה יש כפתור "הורדת תבנית Excel מוכנה" וגם גרירה ישירה של כל קובץ Excel/CSV קיים — התוכנה מזהה אוטומטית עמודות כמו דירה, בעלים, שוכר, טלפון, מ״ר ותעריף.</p>
+        </details>
+        <details class="faq">
+          <summary>מה קורה אחרי 30 ימי הניסיון אם עוד לא רכשנו רישיון?</summary>
+          <p>הנתונים שלכם תמיד נשארים שלכם! גם אם תקופת הניסיון הסתיימה, תוכלו להמשיך לצפות בנתונים, לייצא ל-Excel ולגבות. כדי להמשיך לרשום תנועות חדשות פשוט מזינים מפתח רישיון.</p>
+        </details>
+        <details class="faq">
+          <summary>איך מקבלים את מפתח הרישיון והקבלה לאחר התשלום?</summary>
+          <p>מיד לאחר התשלום מופקת עבורכם קבלה מסודרת, ואתם מקבלים מפתח רישיון אישי (מתחיל ב-VP1) בוואטסאפ ובאימייל — מדביקים בתוכנה והיא פעילה מיד!</p>
+        </details>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <strong>ועד פלוס (VaadPlus)</strong> — מערכת מקצועית לניהול ועד בית וחברות ניהול<br />
+      © משה מימרן · טלפון / וואטסאפ: <strong>053-4139660</strong>
+    </div>
+  </footer>
+
+  <!-- Interactive Online Checkout / Order Modal -->
+  <div id="checkout-modal" class="modal-bg" onclick="if(event.target===this)closeCheckout()">
+    <div class="modal-box">
+      <div class="modal-hdr">
+        <h3 id="ck-title">הזמנת רישיון ועד פלוס</h3>
+        <button class="modal-close" onclick="closeCheckout()">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="pay-summary" id="ck-summary"></div>
+        <div class="m-field"><label>שם ועד הבית / חברת הניהול *</label><input id="ck-bldg" placeholder="לדוגמה: ועד בית הרצל 24, תל אביב" /></div>
+        <div class="m-field"><label>שם מלא *</label><input id="ck-name" placeholder="שם איש הקשר" /></div>
+        <div class="m-field"><label>טלפון (לקבלת מפתח הרישיון בוואטסאפ) *</label><input id="ck-phone" placeholder="050-0000000" /></div>
+        <div class="m-field"><label>אימייל (לקבלת קבלה מסודרת)</label><input id="ck-email" type="email" placeholder="name@example.com" /></div>
+        <div id="ck-actions" style="display:flex;flex-direction:column;gap:8px;margin-top:6px"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screenshot Lightbox -->
+  <div id="lightbox" class="lightbox" onclick="this.classList.remove('open')">
+    <img id="lightbox-img" src="" alt="תצוגה מוגדלת" />
+  </div>
+
+  <script>
+    let activePlan = "solo";
+    const PLANS = {
+      solo: { title: "ועד פלוס Solo — בניין יחיד", price: "₪490 לשנה", urlKey: "soloPaymentUrl" },
+      pro:  { title: "ועד פלוס Pro — ריבוי בניינים", price: "₪190 לחודש (או ₪1,900 לשנה)", urlKey: "proPaymentUrl" },
+    };
+
+    function openLightbox(src) {
+      document.getElementById("lightbox-img").src = src;
+      document.getElementById("lightbox").classList.add("open");
+    }
+
+    function openCheckout(plan) {
+      activePlan = plan;
+      const p = PLANS[plan] || PLANS.solo;
+      const cfg = window.VAADPLUS_PAYMENT || {};
+      const onlineUrl = (cfg[p.urlKey] || "").trim();
+
+      document.getElementById("ck-title").textContent = "הזמנת רישיון · " + p.title;
+      document.getElementById("ck-summary").innerHTML =
+        `<strong>חבילה נבחרת:</strong> ${p.title}<br/><strong>מחיר:</strong> ${p.price} · כולל קבלה מסודרת ומפתח הפעלה מיידי.`;
+
+      const act = document.getElementById("ck-actions");
+      let html = "";
+      if (onlineUrl) {
+        html += `<button class="btn primary" onclick="goOnlinePay('${onlineUrl}')">💳 מעבר לתשלום מאובטח באשראי / Bit</button>`;
+      }
+      if (cfg.bitUrl) {
+        html += `<a class="btn soft" href="${cfg.bitUrl}" target="_blank">📱 תשלום מהיר ב-Bit</a>`;
+      }
+      html += `<button class="btn wa" onclick="sendOrderWhatsApp()">💬 ${onlineUrl ? "שאלה / תיאום תשלום ב-WhatsApp" : "אישור הזמנה וקבלת קישור תשלום ב-WhatsApp"}</button>`;
+      if (cfg.bankTransferDetails) {
+        html += `<div style="font-size:12px;color:#475569;text-align:center">העברה בנקאית: ${cfg.bankTransferDetails}</div>`;
+      }
+      act.innerHTML = html;
+      document.getElementById("checkout-modal").classList.add("open");
+    }
+
+    function closeCheckout() {
+      document.getElementById("checkout-modal").classList.remove("open");
+    }
+
+    function getOrderDetails() {
+      const bldg = document.getElementById("ck-bldg").value.trim();
+      const name = document.getElementById("ck-name").value.trim();
+      const phone = document.getElementById("ck-phone").value.trim();
+      const email = document.getElementById("ck-email").value.trim();
+      if (!bldg || !name || !phone) {
+        alert("יש למלא שם בניין, שם איש קשר וטלפון");
+        return null;
+      }
+      return { bldg, name, phone, email };
+    }
+
+    function goOnlinePay(baseUrl) {
+      const d = getOrderDetails();
+      if (!d) return;
+      window.open(baseUrl, "_blank");
+    }
+
+    function sendOrderWhatsApp() {
+      const d = getOrderDetails();
+      if (!d) return;
+      const p = PLANS[activePlan];
+      const cfg = window.VAADPLUS_PAYMENT || { whatsappPhone: "972534139660" };
+      const msg = [
+        `שלום משה, אשמח לרכוש רישיון ל-*${p.title}* (${p.price}):`,
+        `• שם בניין / חברה: ${d.bldg}`,
+        `• איש קשר: ${d.name}`,
+        `• טלפון: ${d.phone}`,
+        d.email ? `• אימייל לקבלה: ${d.email}` : "",
+        "אשמח לקישור תשלום ולמפתח הרישיון. תודה!",
+      ].filter(Boolean).join("\n");
+      window.open(`https://wa.me/${cfg.whatsappPhone}?text=${encodeURIComponent(msg)}`, "_blank");
+      closeCheckout();
+    }
+  </script>
+</body>
+</html>
