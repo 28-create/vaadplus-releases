@@ -1,0 +1,6 @@
+{
+  "version": "4.3.1",
+  "download_url": "https://github.com/28-create/vaadplus-releases/releases/download/v4.3.1/VaadPlus-Setup.exe",
+  "release_url": "https://github.com/28-create/vaadplus-releases/releases/tag/v4.3.1",
+  "notes": "גרסה רשמית VaadPlus v4.3.1:\n• תיקון מלא של מנגנון העדכון האוטומטי (בדיקה מהירה ללא הגבלת שרת, תמיכה ב-UAC וסגירה מסודרת לפני שדרוג)\n• חלון עדכון אוטומטי מיד עם פתיחת התוכנה + אפשרות גיבוי להורדה דרך הדפדפן\n• נעילת רישיון למחשב אחד בלבד והגנה מפני שימוש כפול"
+}
