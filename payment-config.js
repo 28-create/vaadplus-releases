@@ -17,7 +17,11 @@ window.VAADPLUS_PAYMENT = {
     account: "06018622",
   },
 
-  // קישורי תשלום אונליין באשראי / PayPal:
+  // כתובת שרת ההנפקה האוטומטית (Cloudflare Worker) לתשלום באשראי/PayPal והנפקת רישיון מיידית + נעילת מחשב אחד:
+  // לאחר הפעלת `wrangler deploy` הדביקו כאן את הכתובת (למשל: "https://vaadplus-api.yourname.workers.dev"):
+  apiBaseUrl: "",
+
+  // קישורי תשלום גיבוי אונליין באשראי / PayPal (פעילים אוטומטית כל עוד apiBaseUrl ריק):
   soloPaymentUrl: "https://www.paypal.com/ncp/payment/G7WML2CBHXUWG",
   proPaymentUrl: "https://www.paypal.com/ncp/payment/LPSDNCTHNXE86",
 };

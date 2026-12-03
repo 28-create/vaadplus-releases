@@ -637,7 +637,7 @@
         </details>
         <details class="faq">
           <summary>איך מתבצע התשלום ואיך מקבלים את מפתח הרישיון?</summary>
-          <p>לוחצים על כפתור ההזמנה, ממלאים פרטי קשר ואימייל, ומקבלים מיד את פרטי ההעברה הבנקאית (בנק לאומי 10 · סניף 766 · חשבון 06018622). מיד עם קבלת ההעברה נשלח אליכם מפתח הרישיון האישי (VP1) באימייל — מדביקים בתוכנה והיא פעילה מיד!</p>
+          <p>לוחצים על כפתור ההזמנה ובוחרים תשלום מאובטח בכרטיס אשראי / PayPal (לקבלת מפתח רישיון אישי באופן מיידי למייל ולמסך) או העברה בנקאית (בנק לאומי 10 · סניף 766 · חשבון 06018622). כל מפתח רישיון אישי וננעל למחשב אחד בלבד; בהחלפת מחשב אנו מעבירים את הרישיון בשמחה.</p>
         </details>
       </div>
     </div>
@@ -681,6 +681,8 @@
         <div class="m-field"><label>שם מלא *</label><input id="ck-name" placeholder="שם איש הקשר" /></div>
         <div class="m-field"><label>טלפון *</label><input id="ck-phone" placeholder="050-0000000" /></div>
         <div class="m-field"><label>אימייל (לקבלת מפתח הרישיון והקבלה) *</label><input id="ck-email" type="email" placeholder="name@example.com" /></div>
+        <div id="ck-auto-status" style="display:none;background:#eff6ff;border:1px solid #bfdbfe;color:#1d4ed8;padding:10px 12px;border-radius:10px;font-size:13px;font-weight:700"></div>
+        <div id="ck-paypal-smart-wrap" style="margin-top:4px"></div>
         <div id="ck-actions" style="display:flex;flex-direction:column;gap:8px;margin-top:4px"></div>
       </div>
       <div class="modal-body" id="ck-step2" style="display:none">
@@ -691,6 +693,22 @@
           <button class="btn primary" onclick="copyBankDetails()">📋 העתקת פרטי ההעברה הבנקאית</button>
           <a class="btn outline" id="ck-mailto-btn" href="#">✉️ שליחת אישור העברה באימייל (mimran.moche@gmail.com)</a>
           <a class="btn outline" href="tel:0534139660">📞 שאלה בטלפון: 053-4139660</a>
+        </div>
+      </div>
+      <div class="modal-body" id="ck-step-auto-success" style="display:none">
+        <div class="copy-ok" style="display:block" id="ck-auto-ok-banner">🎉 התשלום אושר בהצלחה! מפתח הרישיון האישי שלכם מוכן:</div>
+        <div style="background:#f8fafc;border:2px dashed #2563eb;border-radius:12px;padding:12px;font-family:Consolas,monospace;font-size:12px;direction:ltr;word-break:break-all;user-select:all" id="ck-auto-key-box"></div>
+        <div id="ck-auto-meta" style="font-size:12.5px;color:var(--ink-sec)"></div>
+        <div id="ck-auto-copy-ok" class="copy-ok">✓ מפתח הרישיון הועתק ללוח! פתחו את ועד פלוס והדביקו אותו בהגדרות ורישיון.</div>
+        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px 12px;font-size:12.5px;color:var(--ink-sec)">
+          <strong>איך מפעילים תוך 10 שניות:</strong><br/>
+          1. פתחו את <strong>ועד פלוס</strong> ← <strong>הגדרות ורישיון</strong> ← <strong>הזנת מפתח רישיון</strong>.<br/>
+          2. הדביקו את המפתח למעלה ולחצו <strong>הפעלת רישיון</strong>.<br/>
+          🔒 <em>המפתח אישי וננעל אוטומטית למחשב הראשון שבו הוא מופעל (מחשב אחד בלבד).</em>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px">
+          <button class="btn primary" onclick="copyAutoLicenseKey()">📋 העתקת מפתח הרישיון</button>
+          <a class="btn outline" href="https://github.com/28-create/vaadplus-releases/releases/latest/download/VaadPlus-Setup.exe">⬇ הורדת תוכנת ועד פלוס (Windows)</a>
         </div>
       </div>
     </div>
@@ -715,6 +733,8 @@
   <script>
     let activePlan = "solo";
     let lastOrder = null;
+    let lastAutoKey = "";
+    let paypalSdkPromise = null;
     const PLANS = {
       solo: { title: "ועד פלוס Solo — בניין יחיד (מבצע השקה)", price: "₪10 לחודש במנוי שנתי — ₪120 לשנה (במקום ₪300)", amount: "₪120", urlKey: "soloPaymentUrl" },
       pro:  { title: "ועד פלוס Pro — ריבוי בניינים", price: "₪49 לחודש במנוי שנתי — ₪588 לשנה (במקום ₪1,188)", amount: "₪588", urlKey: "proPaymentUrl" },
@@ -725,22 +745,130 @@
       document.getElementById("lightbox").classList.add("open");
     }
 
+    function loadPayPalSdk(clientId) {
+      if (window.paypal) return Promise.resolve(window.paypal);
+      if (paypalSdkPromise) return paypalSdkPromise;
+      paypalSdkPromise = new Promise((resolve, reject) => {
+        const s = document.createElement("script");
+        s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(clientId)}&currency=ILS&intent=capture&locale=he_IL&enable-funding=card`;
+        s.onload = () => resolve(window.paypal);
+        s.onerror = () => reject(new Error("לא ניתן לטעון את ממשק התשלום של PayPal"));
+        document.head.appendChild(s);
+      });
+      return paypalSdkPromise;
+    }
+
+    async function mountAutoCardPay(apiBaseUrl, planKey) {
+      const wrap = document.getElementById("ck-paypal-smart-wrap");
+      const st = document.getElementById("ck-auto-status");
+      wrap.innerHTML = `<div style="text-align:center;font-size:12.5px;color:#64748b;padding:8px">🔒 טוען תשלום מאובטח באשראי / PayPal (הנפקת מפתח רישיון אוטומטית)...</div>`;
+      try {
+        const cfgResp = await fetch(`${apiBaseUrl}/api/config`);
+        const cfgData = await cfgResp.json();
+        if (!cfgData.ok || !cfgData.paypal_client_id) {
+          throw new Error("שרת האשראי טרם הוגדר");
+        }
+        const paypal = await loadPayPalSdk(cfgData.paypal_client_id);
+        wrap.innerHTML = `<div style="font-size:12px;font-weight:700;color:#059669;margin-bottom:6px;text-align:center">⚡ תשלום מאובטח באשראי / PayPal — קבלת מפתח הרישיון אוטומטית מיד לאחר התשלום:</div><div id="ck-paypal-btns"></div>`;
+        paypal.Buttons({
+          style: { layout: "vertical", shape: "rect", label: "pay", height: 42 },
+          onClick: (_data, actions) => {
+            const ord = readFormOrder();
+            if (!ord) return actions.reject();
+            return actions.resolve();
+          },
+          createOrder: async () => {
+            const ord = readFormOrder();
+            if (!ord) throw new Error("יש למלא את כל הפרטים");
+            st.style.display = "block";
+            st.textContent = "⏳ פותח תשלום מאובטח...";
+            const r = await fetch(`${apiBaseUrl}/api/paypal/create-order`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ plan: planKey, bldg: ord.bldg, name: ord.name, phone: ord.phone, email: ord.email }),
+            });
+            const d = await r.json();
+            if (!d.ok || !d.order_id) {
+              st.textContent = d.error || "שגיאה ביצירת ההזמנה";
+              throw new Error(d.error || "create-order failed");
+            }
+            st.style.display = "none";
+            return d.order_id;
+          },
+          onApprove: async (data) => {
+            const ord = readFormOrder();
+            st.style.display = "block";
+            st.textContent = "⏳ מאמת תשלום ומפיק עבורכם מפתח רישיון אישי...";
+            const r = await fetch(`${apiBaseUrl}/api/paypal/capture-order`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                order_id: data.orderID,
+                plan: planKey,
+                bldg: ord ? ord.bldg : "",
+                name: ord ? ord.name : "",
+                phone: ord ? ord.phone : "",
+                email: ord ? ord.email : "",
+              }),
+            });
+            const d = await r.json();
+            if (!d.ok || !d.license_key) {
+              st.textContent = d.error || "שגיאה בהפקת הרישיון — צרו קשר 053-4139660";
+              return;
+            }
+            st.style.display = "none";
+            lastAutoKey = d.license_key;
+            document.getElementById("ck-auto-key-box").textContent = d.license_key;
+            const expHe = d.expires ? d.expires.split("-").reverse().join("/") : "ללא הגבלה";
+            document.getElementById("ck-auto-meta").innerHTML =
+              `<strong>חבילה:</strong> ${d.plan_title || PLANS[planKey].title} · <strong>מזהה רישיון:</strong> ${d.license_id} · <strong>בתוקף עד:</strong> ${expHe}` +
+              (d.email_sent && ord ? `<br/><span style="color:#059669;font-weight:700">✓ עותק של המפתח נשלח אוטומטית אל ${ord.email}</span>` : "");
+            document.getElementById("ck-auto-copy-ok").style.display = "none";
+            document.getElementById("ck-step1").style.display = "none";
+            document.getElementById("ck-step-auto-success").style.display = "flex";
+          },
+          onError: () => {
+            st.style.display = "block";
+            st.textContent = "אירעה שגיאה בתשלום. ניתן לנסות שוב או לשלם בהעברה בנקאית / טלפון 053-4139660.";
+          },
+        }).render("#ck-paypal-btns");
+      } catch (_err) {
+        wrap.innerHTML = "";
+        const fallbackUrl = (window.VAADPLUS_PAYMENT || {})[PLANS[planKey].urlKey];
+        if (fallbackUrl) {
+          wrap.innerHTML = `<button class="btn promo" style="width:100%" onclick="goOnlinePay('${fallbackUrl}')">💳 תשלום מיידי באשראי / PayPal</button>`;
+        }
+      }
+    }
+
+    function copyAutoLicenseKey() {
+      if (!lastAutoKey) return;
+      navigator.clipboard?.writeText(lastAutoKey);
+      document.getElementById("ck-auto-copy-ok").style.display = "block";
+    }
+
     function openCheckout(plan) {
       activePlan = plan;
       const p = PLANS[plan] || PLANS.solo;
       const cfg = window.VAADPLUS_PAYMENT || {};
+      const apiBaseUrl = (cfg.apiBaseUrl || "").trim().replace(/\/+$/, "");
       const onlineUrl = (cfg[p.urlKey] || "").trim();
 
       document.getElementById("ck-title").textContent = "הזמנת רישיון · " + p.title;
       document.getElementById("ck-step1").style.display = "flex";
       document.getElementById("ck-step2").style.display = "none";
+      document.getElementById("ck-step-auto-success").style.display = "none";
       document.getElementById("ck-copy-ok").style.display = "none";
+      document.getElementById("ck-auto-status").style.display = "none";
+      document.getElementById("ck-paypal-smart-wrap").innerHTML = "";
       document.getElementById("ck-summary").innerHTML =
         `<strong>חבילה נבחרת:</strong> ${p.title}<br/><strong>מחיר מבצע:</strong> ${p.price}`;
 
       const act = document.getElementById("ck-actions");
       let html = "";
-      if (onlineUrl) {
+      if (apiBaseUrl) {
+        mountAutoCardPay(apiBaseUrl, plan);
+      } else if (onlineUrl) {
         html += `<button class="btn promo" onclick="goOnlinePay('${onlineUrl}')">💳 תשלום מיידי באשראי / PayPal</button>`;
       }
       html += `<button class="btn primary" id="btn-submit-order" onclick="submitOrder()">🏦 הזמנה ותשלום בהעברה בנקאית (${p.amount})</button>`;
