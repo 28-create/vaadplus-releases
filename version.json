@@ -1,6 +1,6 @@
 {
-  "version": "4.4.1",
-  "download_url": "https://github.com/28-create/vaadplus-releases/releases/download/v4.4.1/VaadPlus-Setup.exe",
-  "release_url": "https://github.com/28-create/vaadplus-releases/releases/tag/v4.4.1",
-  "notes": "עדכון VaadPlus v4.4.1:\n• ביטול תשלום שגוי והפקת קבלה (PDF) בלחיצה אחת ישירות מתוך כרטסת הדייר\n• גישה מהירה לביטול תשלום גם בלחיצה על חודש ששולם בלוח הגבייה השנתי\n• תיעוד משופר ביומן לבדיקות עדכון אוטומטיות"
+  "version": "5.0.0",
+  "download_url": "https://github.com/28-create/vaadplus-releases/releases/download/v5.0.0/VaadPlus-Setup.exe",
+  "release_url": "https://github.com/28-create/vaadplus-releases/releases/tag/v5.0.0",
+  "notes": "עדכון VaadPlus v5.0.0 Pro:\n• עיצוב מחדש מלא ברמת מערכת פיננסית מקצועית עם אייקונים וקטוריים ומצב כהה (Dark Mode)\n• ציון בריאות פיננסית (0-100), כרית ביטחון בחודשים ותחזית תזרים ל-6 חודשים קדימה\n• גרפים אינטראקטיביים בלוח הבקרה (תזרים + פילוח הוצאות עוגה)\n• חיפוש מהיר גלובלי ולוח פקודות (Ctrl+K) בכל המערכת\n• הפקת כרטסת דייר רשמית ממותגת ב-PDF וייצוא ארכיון ZIP מלא (Excel + חשבוניות)\n• מיון עמודות בלחיצה בכל הטבלאות ועיצוב דוחות וקבלות PDF משודרג"
 }
